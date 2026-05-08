@@ -1,0 +1,223 @@
+/* ── Reset & Base ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  padding: 16px;
+}
+
+/* ── Calculator Shell ── */
+.calculator {
+  width: 100%;
+  max-width: 360px;
+  background: #1e1e2e;
+  border-radius: 24px;
+  box-shadow:
+    0 32px 64px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+/* ── Display ── */
+.display {
+  background: #13131f;
+  padding: 24px 24px 16px;
+  text-align: right;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.expression {
+  font-size: clamp(0.8rem, 3vw, 0.95rem);
+  color: #6c6c8a;
+  min-height: 1.2em;
+  word-break: break-all;
+  letter-spacing: 0.5px;
+}
+
+.result {
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  font-weight: 300;
+  color: #e2e2f0;
+  word-break: break-all;
+  line-height: 1.1;
+  letter-spacing: -1px;
+}
+
+/* ── Button Grid ── */
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: #0d0d1a;
+  padding: 1px;
+}
+
+/* ── Base Button ── */
+.btn {
+  border: none;
+  cursor: pointer;
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  font-weight: 500;
+  padding: 0;
+  height: clamp(64px, 16vw, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+  outline: none;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  box-shadow: inset 0 0 0 2px #7c7cff;
+  z-index: 1;
+}
+
+.btn:active {
+  transform: scale(0.93);
+}
+
+/* ── Number Buttons ── */
+.btn-number {
+  background: #252538;
+  color: #e2e2f0;
+}
+
+.btn-number:hover {
+  background: #2e2e48;
+}
+
+.btn-number:active {
+  background: #3a3a58;
+}
+
+/* ── Operator Buttons ── */
+.btn-operator {
+  background: #1e1e38;
+  color: #a78bfa;
+  font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+}
+
+.btn-operator:hover {
+  background: #2a2a4a;
+}
+
+.btn-operator:active {
+  background: #363660;
+}
+
+/* ── Clear Button ── */
+.btn-clear {
+  background: #2d1b1b;
+  color: #f87171;
+  font-size: clamp(0.9rem, 3.5vw, 1.1rem);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.btn-clear:hover {
+  background: #3d2020;
+}
+
+.btn-clear:active {
+  background: #4d2828;
+}
+
+/* ── Equals Button ── */
+.btn-equals {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+}
+
+.btn-equals:hover {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+}
+
+.btn-equals:active {
+  background: linear-gradient(135deg, #6d28d9, #5b21b6);
+  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+}
+
+/* ── Span utilities ── */
+.span-two {
+  grid-column: span 2;
+}
+
+/* ── Responsive tweaks ── */
+
+/* Small phones (< 360px) */
+@media (max-width: 359px) {
+  .calculator {
+    border-radius: 16px;
+  }
+
+  .display {
+    padding: 16px 16px 12px;
+    min-height: 90px;
+  }
+
+  .btn {
+    height: 58px;
+  }
+}
+
+/* Tablets & larger (>= 600px) — center with comfortable sizing */
+@media (min-width: 600px) {
+  .calculator {
+    max-width: 400px;
+  }
+
+  .btn {
+    height: 84px;
+    font-size: 1.3rem;
+  }
+
+  .result {
+    font-size: 3rem;
+  }
+}
+
+/* Landscape phones */
+@media (max-height: 500px) and (orientation: landscape) {
+  body {
+    align-items: flex-start;
+    padding: 8px;
+  }
+
+  .calculator {
+    max-width: 480px;
+  }
+
+  .display {
+    min-height: 70px;
+    padding: 12px 20px 8px;
+  }
+
+  .result {
+    font-size: 1.8rem;
+  }
+
+  .btn {
+    height: 52px;
+    font-size: 1rem;
+  }
+}

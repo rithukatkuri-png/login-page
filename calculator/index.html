@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="calculator" role="main" aria-label="Calculator">
+
+    <!-- Display -->
+    <div class="display" aria-live="polite" aria-atomic="true">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="buttons">
+
+      <!-- Row 1 -->
+      <button class="btn btn-clear span-two" onclick="clearAll()" aria-label="Clear all">AC</button>
+      <button class="btn btn-operator" onclick="deleteLast()" aria-label="Delete last character">⌫</button>
+      <button class="btn btn-operator" onclick="appendToDisplay('/')" aria-label="Divide">÷</button>
+
+      <!-- Row 2 -->
+      <button class="btn btn-number" onclick="appendToDisplay('7')" aria-label="7">7</button>
+      <button class="btn btn-number" onclick="appendToDisplay('8')" aria-label="8">8</button>
+      <button class="btn btn-number" onclick="appendToDisplay('9')" aria-label="9">9</button>
+      <button class="btn btn-operator" onclick="appendToDisplay('*')" aria-label="Multiply">×</button>
+
+      <!-- Row 3 -->
+      <button class="btn btn-number" onclick="appendToDisplay('4')" aria-label="4">4</button>
+      <button class="btn btn-number" onclick="appendToDisplay('5')" aria-label="5">5</button>
+      <button class="btn btn-number" onclick="appendToDisplay('6')" aria-label="6">6</button>
+      <button class="btn btn-operator" onclick="appendToDisplay('-')" aria-label="Subtract">−</button>
+
+      <!-- Row 4 -->
+      <button class="btn btn-number" onclick="appendToDisplay('1')" aria-label="1">1</button>
+      <button class="btn btn-number" onclick="appendToDisplay('2')" aria-label="2">2</button>
+      <button class="btn btn-number" onclick="appendToDisplay('3')" aria-label="3">3</button>
+      <button class="btn btn-operator" onclick="appendToDisplay('+')" aria-label="Add">+</button>
+
+      <!-- Row 5 -->
+      <button class="btn btn-number" onclick="appendToDisplay('00')" aria-label="00">00</button>
+      <button class="btn btn-number" onclick="appendToDisplay('0')" aria-label="0">0</button>
+      <button class="btn btn-number" onclick="appendToDisplay('.')" aria-label="Decimal point">.</button>
+      <button class="btn btn-equals" onclick="calculate()" aria-label="Equals">=</button>
+
+    </div>
+  </div>
+
+  <script>
+    let expression = '';
+    let justCalculated = false;
+
+    const expressionEl = document.getElementById('expression');
+    const resultEl = document.getElementById('result');
+
+    function updateDisplay() {
+      // Show a readable version of the expression
+      expressionEl.textContent = expression
+        .replace(/\*/g, '×')
+        .replace(/\//g, '÷')
+        .replace(/-/g, '−');
+    }
+
+    function appendToDisplay(value) {
+      const operators = ['+', '-', '*', '/'];
+      const isOperator = operators.includes(value);
+
+      // If we just got a result and user types a number, start fresh
+      if (justCalculated) {
+        if (!isOperator) {
+          expression = '';
+          resultEl.textContent = '0';
+        }
+        justCalculated = false;
+      }
+
+      // Prevent multiple operators in a row
+      if (isOperator && expression.length > 0) {
+        const lastChar = expression.slice(-1);
+        if (operators.includes(lastChar)) {
+          expression = expression.slice(0, -1);
+        }
+      }
+
+      // Prevent leading operator (except minus for negative)
+      if (isOperator && expression === '' && value !== '-') return;
+
+      // Prevent multiple decimal points in the same number
+      if (value === '.') {
+        const parts = expression.split(/[\+\-\*\/]/);
+        const lastPart = parts[parts.length - 1];
+        if (lastPart.includes('.')) return;
+      }
+
+      expression += value;
+      updateDisplay();
+
+      // Live preview
+      try {
+        const preview = Function('"use strict"; return (' + expression + ')')();
+        if (isFinite(preview)) {
+          resultEl.textContent = parseFloat(preview.toFixed(10)).toString();
+        }
+      } catch (e) {
+        // Not a complete expression yet — that's fine
+      }
+    }
+
+    function calculate() {
+      if (!expression) return;
+      try {
+        const answer = Function('"use strict"; return (' + expression + ')')();
+        if (!isFinite(answer)) {
+          resultEl.textContent = 'Error';
+          expression = '';
+          expressionEl.textContent = '';
+          return;
+        }
+        expressionEl.textContent = expression
+          .replace(/\*/g, '×')
+          .replace(/\//g, '÷')
+          .replace(/-/g, '−') + ' =';
+        const formatted = parseFloat(answer.toFixed(10)).toString();
+        resultEl.textContent = formatted;
+        expression = formatted;
+        justCalculated = true;
+      } catch (e) {
+        resultEl.textContent = 'Error';
+        expression = '';
+        expressionEl.textContent = '';
+      }
+    }
+
+    function clearAll() {
+      expression = '';
+      justCalculated = false;
+      expressionEl.textContent = '';
+      resultEl.textContent = '0';
+    }
+
+    function deleteLast() {
+      if (justCalculated) {
+        clearAll();
+        return;
+      }
+      expression = expression.slice(0, -1);
+      updateDisplay();
+      if (!expression) {
+        resultEl.textContent = '0';
+        return;
+      }
+      try {
+        const preview = Function('"use strict"; return (' + expression + ')')();
+        if (isFinite(preview)) {
+          resultEl.textContent = parseFloat(preview.toFixed(10)).toString();
+        }
+      } catch (e) {}
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') appendToDisplay(e.key);
+      else if (e.key === '+') appendToDisplay('+');
+      else if (e.key === '-') appendToDisplay('-');
+      else if (e.key === '*') appendToDisplay('*');
+      else if (e.key === '/') { e.preventDefault(); appendToDisplay('/'); }
+      else if (e.key === '.') appendToDisplay('.');
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Backspace') deleteLast();
+      else if (e.key === 'Escape') clearAll();
+    });
+  </script>
+
+</body>
+</html>
